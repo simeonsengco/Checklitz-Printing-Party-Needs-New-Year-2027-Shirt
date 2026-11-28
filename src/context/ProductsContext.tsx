@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Product } from '../types/store';
-import { PRODUCTS as BASE_PRODUCTS } from '../data/products';
+import { Product, ShirtSize } from '../types/store';
+import { PRODUCTS as BASE_PRODUCTS, ALL_SIZES } from '../data/products';
 
 export const OVERRIDES_KEY = 'checklitz_product_overrides_v1';
+export const DESIGNS_KEY = 'checklitz_designs_v1';
 
 export interface ProductOverride {
   price?: number;
@@ -17,6 +18,17 @@ function readOverrides(): Record<string, ProductOverride> {
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
+  }
+}
+
+function readDesigns(): Product[] {
+  try {
+    const raw = localStorage.getItem(DESIGNS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) return parsed;
+    return [];
+  } catch {
+    return [];
   }
 }
 
@@ -40,23 +52,37 @@ function applyOverrides(
 
 interface ProductsContextValue {
   products: Product[];
+  designs: Product[];
   updateProduct: (id: string, updates: ProductOverride) => void;
   replaceOverrides: (all: Record<string, ProductOverride>) => void;
+  addDesign: (design: Product) => void;
 }
 
 const ProductsContext = createContext<ProductsContextValue | undefined>(undefined);
 
 export const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
   const [overrides, setOverrides] = useState<Record<string, ProductOverride>>({});
+  const [designs, setDesigns] = useState<Product[]>([]);
 
   useEffect(() => {
     setOverrides(readOverrides());
-    const handler = () => setOverrides(readOverrides());
+    setDesigns(readDesigns());
+    const handler = () => {
+      setOverrides(readOverrides());
+      setDesigns(readDesigns());
+    };
     window.addEventListener('storage', handler);
     return () => window.removeEventListener('storage', handler);
   }, []);
 
-  const products = useMemo(() => applyOverrides(BASE_PRODUCTS, overrides), [overrides]);
+  const products = useMemo(() => {
+    const overrideMerged = applyOverrides(BASE_PRODUCTS, overrides);
+    const designIds = new Set(BASE_PRODUCTS.map((p) => p.id));
+    const mergedDesigns = designs
+      .filter((d) => d && !designIds.has(d.id))
+      .map((d) => ({ ...d, soldOut: d.soldOut ?? false }));
+    return [...overrideMerged, ...mergedDesigns];
+  }, [overrides, designs]);
 
   const updateProduct = (id: string, updates: ProductOverride) => {
     const current = readOverrides();
@@ -71,8 +97,14 @@ export const ProductsProvider = ({ children }: { children: React.ReactNode }) =>
     setOverrides(all);
   };
 
+  const addDesign = (design: Product) => {
+    const next = [design, ...designs.filter((d) => d.id !== design.id)];
+    localStorage.setItem(DESIGNS_KEY, JSON.stringify(next));
+    setDesigns(next);
+  };
+
   return (
-    <ProductsContext.Provider value={{ products, updateProduct, replaceOverrides }}>
+    <ProductsContext.Provider value={{ products, designs, updateProduct, replaceOverrides, addDesign }}>
       {children}
     </ProductsContext.Provider>
   );

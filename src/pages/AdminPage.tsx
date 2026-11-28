@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { formatPhp } from '../lib/store';
 import { useProducts, ProductOverride } from '../context/ProductsContext';
+import { ALL_SIZES } from '../data/products';
 import {
   CheckoutForm,
   OrderReceipt,
@@ -860,6 +861,123 @@ const CatalogTab: React.FC<{
   onSave: (id: string, patch: ProductOverride) => Promise<void>;
   onToast: (msg: string) => void;
 }> = ({ products, token, onSave, onToast }) => {
+  const { addDesign } = useProducts();
+
+  const [designTitle, setDesignTitle] = useState('');
+  const [designDescription, setDesignDescription] = useState('');
+  const [designPrice, setDesignPrice] = useState<string>('350');
+  const [designTags, setDesignTags] = useState('');
+  const [designImages, setDesignImages] = useState<Record<string, File>>({});
+  const [creatingDesign, setCreatingDesign] = useState(false);
+
+  const DESIGN_IMAGE_FIELDS = [
+    { key: 'front', label: 'Front Design', hint: 'Front chest print' },
+    { key: 'back', label: 'Back Design', hint: 'Back print' },
+    { key: 'right', label: 'Right Side Design', hint: 'Right sleeve / side print' },
+    { key: 'left', label: 'Left Side Design', hint: 'Left sleeve / side print' },
+  ];
+
+  const handleDesignImageChange = (key: string, file: File | null) => {
+    setDesignImages((prev) => {
+      const next = { ...prev };
+      if (file) next[key] = file;
+      else delete next[key];
+      return next;
+    });
+  };
+
+  const readFileAsDataURL = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (err) => reject(err);
+    });
+
+  const handleCreateDesign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = designTitle.trim();
+    const description = designDescription.trim();
+    if (!title) {
+      onToast('Design title is required.');
+      return;
+    }
+    if (!description) {
+      onToast('Design description is required.');
+      return;
+    }
+    const priceNum = Number(designPrice);
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
+      onToast('Enter a valid price greater than 0.');
+      return;
+    }
+    if (!designImages.front || !designImages.back || !designImages.right || !designImages.left) {
+      onToast('Upload all four design images (Front, Back, Right, Left).');
+      return;
+    }
+    setCreatingDesign(true);
+    try {
+      const imageEntries = (['front', 'back', 'right', 'left'] as const)
+        .map((key) => {
+          const file = designImages[key];
+          const dataUrl = file ? fileToDataURL(file) : Promise.resolve(null);
+          return { key, file, promise: dataUrl };
+        });
+      const results = await Promise.all(
+        imageEntries.map(async (entry) => {
+          const dataUrl = entry.file ? await readFileAsDataURL(entry.file) : '';
+          return { key: entry.key, src: dataUrl };
+        })
+      );
+      const imageList = results
+        .filter((r) => r.src)
+        .map((r) => ({ src: r.src!, label: r.key === 'front' ? 'Front Design' : r.key === 'back' ? 'Back Design' : r.key === 'right' ? 'Right Side Design' : 'Left Side Design' }));
+      const design: Product = {
+        id: `chk-design-${Date.now()}`,
+        slug: `custom-design-${Date.now()}`,
+        name: title,
+        subtitle: designTags.trim() || title,
+        price: priceNum,
+        categories: ['New Arrivals'],
+        collectionTheme: 'Hello 2027 & Party',
+        tag: designTags.trim() || 'New Design',
+        featured: false,
+        colorName: 'Royal Cobalt Blue',
+        colorHex: '#0D3BFF',
+        sizes: [...ALL_SIZES],
+        images: imageList,
+        description,
+        designHighlights: [],
+        soldOut: false,
+        fabricSpecs: {
+          material: 'Combed Cotton-Polyester Performance Blend',
+          weight: '210 GSM Midweight',
+          fit: 'Regular Unisex Asian/PH Fit',
+          printMethod: 'High-Definition Full-Color DTF Press',
+          care: 'Machine wash cold inside-out; do not iron directly on print',
+        },
+      };
+      await fetch('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(design),
+      });
+      addDesign(design);
+      onToast(`Added design “${title}”.`);
+      setDesignTitle('');
+      setDesignDescription('');
+      setDesignPrice('350');
+      setDesignTags('');
+      setDesignImages({});
+    } catch {
+      onToast('Failed to add design. Please retry.');
+    } finally {
+      setCreatingDesign(false);
+    }
+  };
+
+  const fileToDataURL = (file: File): Promise<string> => readFileAsDataURL(file);
+
   return (
     <div className="space-y-5">
       {/* Info banner */}
@@ -869,6 +987,71 @@ const CatalogTab: React.FC<{
           Adjust selling prices, optional compare-at strikethrough prices, promo badges, or Sold Out
           availability. Saved updates reflect across the live storefront immediately.
         </p>
+      </div>
+
+      {/* Add new design */}
+      <div className="rounded-2xl border border-white/10 bg-[#131722] p-5">
+        <h2 className="text-sm font-semibold text-white mb-4">Add New T-Shirt Design</h2>
+        <form onSubmit={handleCreateDesign} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Design Title</label>
+              <input
+                type="text"
+                value={designTitle}
+                onChange={(e) => setDesignTitle(e.target.value)}
+                placeholder="e.g. Hello 2027 — Celebration Tee"
+                className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Price (₱)</label>
+              <input
+                type="number"
+                min={1}
+                value={designPrice}
+                onChange={(e) => setDesignPrice(e.target.value)}
+                className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm font-mono text-white focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Design Description</label>
+            <textarea
+              value={designDescription}
+              onChange={(e) => setDesignDescription(e.target.value)}
+              placeholder="Describe the graphic, placement, and vibe of this design."
+              className="w-full min-h-[84px] px-3 py-2 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-zinc-400 mb-2">Design Images (Front, Back, Right, Left)</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {DESIGN_IMAGE_FIELDS.map((f) => (
+                <div key={f.key} className="rounded-xl border border-white/10 bg-[#0B0E14] p-3">
+                  <label className="block text-[11px] font-semibold text-zinc-300 mb-1.5">{f.label}</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleDesignImageChange(f.key, e.target.files?.[0] ?? null)}
+                    className="block w-full text-[11px] text-zinc-400 file:mr-2 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-[11px] file:font-semibold file:text-white hover:file:bg-white/20"
+                  />
+                  <p className="mt-1 text-[10px] text-zinc-500">{f.hint}</p>
+                  {designImages[f.key] && (
+                    <p className="mt-1 text-[10px] text-emerald-400 font-medium">Attached: {designImages[f.key].name}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={creatingDesign}
+            className="min-h-[40px] px-4 rounded-xl bg-[#1D63ED] text-white text-xs font-semibold hover:bg-blue-500 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+          >
+            {creatingDesign ? 'Adding…' : 'Add Design'}
+          </button>
+        </form>
       </div>
 
       <div className="space-y-4">
