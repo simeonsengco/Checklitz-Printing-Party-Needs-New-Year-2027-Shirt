@@ -1,0 +1,7 @@
+{
+  "env": {
+    "ADMIN_EMAIL": "sengcosimeon1106@gmail.com",
+    "ADMIN_PASSWORD": "ChecklitzAdmin2027Secure",
+    "ADMIN_SESSION_SECRET": "ChecklitzSessionSecret2027"
+  }
+}
