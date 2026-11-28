@@ -1,10 +1,33 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { authenticateBearer } from './auth';
 
 const DATA_DIR = '/tmp/checklitz';
 const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
+
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
+const SESSION_SECRET = (process.env.ADMIN_SESSION_SECRET || (ADMIN_PASSWORD ? crypto.createHash('sha256').update(`${ADMIN_PASSWORD}::checklitz`).digest('hex') : 'checklitz-fallback-secret'));
+
+function timingSafeEq(a: string, b: string): boolean {
+  const ba = Buffer.from(a, 'utf8');
+  const bb = Buffer.from(b, 'utf8');
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+function hmac(payload: string): string {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+}
+function authenticateBearer(token: string): { email: string } | null {
+  if (!token || token.indexOf('.') === -1) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  if (!timingSafeEq(parts[1], hmac(parts[0]))) return null;
+  let payload: any;
+  try { payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8')); } catch { return null; }
+  if (!payload || typeof payload.exp !== 'number' || payload.exp < Date.now()) return null;
+  return { email: payload.email };
+}
 
 function ensureDir() { if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true }); }
 function readJson<T>(file: string, fallback: T): T { try { if (!fs.existsSync(file)) return fallback; const raw = fs.readFileSync(file, 'utf8'); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } }
@@ -39,10 +62,9 @@ export default function handler(req: VercelRequest & { body: any }, res: VercelR
       writeJson(PRODUCTS_FILE, overrides);
       return res.json({ success: true, product: updated });
     }
-    res.status(405).json({ error: 'Method not allowed.' });
+    return res.status(405).json({ error: 'Method not allowed.' });
   } catch (e: any) {
-    console.error('PRODUCTS HANDLER ERROR:', e.message, e.stack);
-    return res.status(500).json({ error: 'Internal server error: ' + e.message });
+    return res.status(500).json({ error: 'Internal server error: ' + (e?.message || 'unknown') });
   }
 }
 
