@@ -114,11 +114,11 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
-  pending: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-  paid: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  shipped: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
-  completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-  cancelled: 'bg-red-500/10 text-red-400 border-red-500/30',
+  pending: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30',
+  paid: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30',
+  shipped: 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/30',
+  completed: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40',
+  cancelled: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/30',
 };
 
 const METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -345,7 +345,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // ---- Auth gate ----
   if (authChecking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0E14] text-zinc-400">
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0B0E14] text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">
         <div className="flex items-center gap-2 text-sm">
           <RefreshCw className="w-4 h-4 animate-spin" />
           Verifying secure session…
@@ -356,34 +356,34 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   if (!authEmail) {
     return (
-      <div className="min-h-[100dvh] flex flex-col bg-[#0B0E14] text-zinc-100">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+      <div className="min-h-[100dvh] flex flex-col bg-white dark:bg-[#0B0E14] text-zinc-900 dark:text-zinc-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 dark:border-white/10">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 hover:text-zinc-900 dark:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Storefront
           </button>
-          <span className="text-xs font-semibold tracking-tight uppercase text-zinc-500">
+          <span className="text-xs font-semibold tracking-tight uppercase text-zinc-400 dark:text-zinc-500">
             Admin Console
           </span>
         </div>
         <div className="flex-1 flex items-center justify-center px-4 py-16">
-          <div className="w-full max-w-md p-8 bg-[#131722] rounded-2xl border border-white/10 shadow-2xl">
+          <div className="w-full max-w-md p-8 bg-white dark:bg-[#131722] rounded-2xl border border-zinc-200 dark:border-white/10 shadow-2xl">
             <div className="text-center mb-7">
               <span className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 border border-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-400">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Secure Admin Access
               </span>
-              <h2 className="font-display text-xl font-bold text-white mt-3">Sign in to Admin Console</h2>
-              <p className="text-sm text-zinc-400 mt-1">
+              <h2 className="font-display text-xl font-bold text-zinc-900 dark:text-white mt-3">Sign in to Admin Console</h2>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mt-1">
                 Credentials are verified server-side.
               </p>
             </div>
             <form onSubmit={handleSignIn} className="space-y-4">
               <div>
-                <label htmlFor="admin-email" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label htmlFor="admin-email" className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">
                   Email Address
                 </label>
                 <input
@@ -392,12 +392,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="username"
-                  className="w-full min-h-[44px] px-3.5 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
+                  className="w-full min-h-[44px] px-3.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
                   required
                 />
               </div>
               <div>
-                <label htmlFor="admin-password" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label htmlFor="admin-password" className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">
                   Password
                 </label>
                 <input
@@ -407,7 +407,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full min-h-[44px] px-3.5 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
+                  className="w-full min-h-[44px] px-3.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
                   required
                 />
               </div>
@@ -420,7 +420,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <button
                 type="submit"
                 disabled={signingIn}
-                className="w-full min-h-[44px] px-4 rounded-xl bg-[#1D63ED] text-white text-sm font-semibold hover:bg-blue-500 transition-colors disabled:opacity-60"
+                className="w-full min-h-[44px] px-4 rounded-xl bg-[#1D63ED] text-zinc-900 dark:text-white text-sm font-semibold hover:bg-blue-500 transition-colors disabled:opacity-60"
               >
                 {signingIn ? 'Verifying…' : 'Sign In'}
               </button>
@@ -439,36 +439,36 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   ];
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#0B0E14] text-zinc-100">
+    <div className="min-h-[100dvh] flex flex-col bg-white dark:bg-[#0B0E14] text-zinc-900 dark:text-zinc-100">
       {/* Header */}
-      <div className="border-b border-white/10 bg-[#0B0E14]">
+      <div className="border-b border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-zinc-400">
+            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">
               <button
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 font-medium text-zinc-400 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 font-medium text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 hover:text-zinc-900 dark:text-white transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Storefront
               </button>
-              <span className="text-zinc-600">/</span>
-              <span className="font-medium text-zinc-300">
-                Admin Console <span className="text-zinc-500">({authEmail})</span>
+              <span className="text-zinc-500 dark:text-zinc-600">/</span>
+              <span className="font-medium text-zinc-600 dark:text-zinc-300">
+                Admin Console <span className="text-zinc-400 dark:text-zinc-500">({authEmail})</span>
               </span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleRefresh}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border border-white/10 bg-[#131722] text-xs font-semibold text-zinc-200 hover:border-blue-500/40 hover:text-white transition-colors disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-blue-500/40 hover:text-zinc-900 dark:text-white transition-colors disabled:opacity-60"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                 Refresh
               </button>
               <button
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border border-white/10 bg-[#131722] text-xs font-semibold text-zinc-200 hover:border-red-500/40 hover:text-red-300 transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-red-500/40 hover:text-red-300 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign Out
@@ -476,7 +476,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </div>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-4">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white mt-4">
             Orders, Payments &amp; Store Pricing
           </h1>
 
@@ -488,8 +488,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 onClick={() => setTab(t.key)}
                 className={`min-h-[38px] px-4 rounded-lg text-xs sm:text-sm font-semibold transition-colors border ${
                   tab === t.key
-                    ? 'bg-[#1D63ED] text-white border-[#1D63ED]'
-                    : 'bg-[#131722] text-zinc-300 border-white/10 hover:border-white/25 hover:text-white'
+                    ? 'bg-[#1D63ED] text-zinc-900 dark:text-white border-[#1D63ED]'
+                    : 'bg-white dark:bg-[#131722] text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-white/10 hover:border-zinc-200 dark:border-white/25 hover:text-zinc-900 dark:text-white'
                 }`}
               >
                 {t.label}
@@ -541,7 +541,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-xl bg-[#131722] border border-emerald-500/40 text-sm text-emerald-300 shadow-2xl flex items-center gap-2">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-xl bg-white dark:bg-[#131722] border border-emerald-500/40 text-sm text-emerald-300 shadow-2xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4" />
           {toast}
         </div>
@@ -586,7 +586,7 @@ const RevenueTab: React.FC<{
           label="Gross Revenue"
           value={formatPhp(metrics.gross)}
           sub={`${metrics.totalOrders} total orders`}
-          valueClass="text-white"
+          valueClass="text-zinc-900 dark:text-white"
           icon={<Receipt className="w-4 h-4 text-blue-400" />}
         />
         <KpiCard
@@ -607,27 +607,27 @@ const RevenueTab: React.FC<{
           label="Expected COD"
           value={formatPhp(metrics.codAmount)}
           sub={`${metrics.codCount} active COD orders`}
-          valueClass="text-white"
+          valueClass="text-zinc-900 dark:text-white"
           icon={<Wallet className="w-4 h-4 text-blue-400" />}
         />
       </div>
 
       {/* Revenue by payment method */}
-      <div className="rounded-2xl border border-white/10 bg-[#131722] p-5 sm:p-6">
-        <h2 className="text-sm font-semibold text-white mb-4">Revenue by Payment Method</h2>
+      <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-5 sm:p-6">
+        <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-4">Revenue by Payment Method</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {(['gcash', 'maya', 'bank-transfer', 'cod'] as PaymentMethod[]).map((m) => {
             const d = metrics.byMethod[m];
             return (
-              <div key={m} className="rounded-xl border border-white/10 bg-[#0B0E14] p-4">
+              <div key={m} className="rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] p-4">
                 <div className="flex items-center gap-2 mb-2">
                   {methodIcons[m]}
-                  <span className="text-xs font-semibold text-zinc-300">{METHOD_LABELS[m]}</span>
+                  <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">{METHOD_LABELS[m]}</span>
                 </div>
-                <p className="font-mono tabular-nums text-lg font-bold text-white">
+                <p className="font-mono tabular-nums text-lg font-bold text-zinc-900 dark:text-white">
                   {formatPhp(d.amount)}
                 </p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">{d.count} orders</p>
+                <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5">{d.count} orders</p>
               </div>
             );
           })}
@@ -635,9 +635,9 @@ const RevenueTab: React.FC<{
       </div>
 
       {/* Recent orders */}
-      <div className="rounded-2xl border border-white/10 bg-[#131722] p-5 sm:p-6">
+      <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-white">Recent Orders</h2>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">Recent Orders</h2>
           <button
             onClick={onManageAll}
             className="text-xs font-semibold text-[#1D63ED] hover:text-blue-400 transition-colors"
@@ -647,8 +647,8 @@ const RevenueTab: React.FC<{
         </div>
         {recentOrders.length === 0 ? (
           <div className="text-center py-12 px-4">
-            <Receipt className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
-            <p className="text-sm text-zinc-400 max-w-md mx-auto">
+            <Receipt className="w-8 h-8 text-zinc-500 dark:text-zinc-600 mx-auto mb-3" />
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 max-w-md mx-auto">
               No customer orders recorded yet. Orders submitted at checkout will appear here immediately.
             </p>
           </div>
@@ -663,10 +663,10 @@ const RevenueTab: React.FC<{
                   className="w-full flex items-center justify-between gap-3 py-3 text-left hover:bg-white/5 rounded-lg px-2 transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
+                    <p className="text-sm font-medium text-zinc-900 dark:text-white truncate">
                       {o.orderNumber} · {o.customer.fullName}
                     </p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
                       {METHOD_LABELS[o.customer.paymentMethod]} · {o.createdAt}
                     </p>
                   </div>
@@ -674,7 +674,7 @@ const RevenueTab: React.FC<{
                     <span className={`text-[10px] font-semibold px-2 py-1 rounded border ${STATUS_STYLES[status]}`}>
                       {STATUS_LABELS[status]}
                     </span>
-                    <span className="font-mono tabular-nums text-sm font-semibold text-white">
+                    <span className="font-mono tabular-nums text-sm font-semibold text-zinc-900 dark:text-white">
                       {formatPhp(orderSubtotal(o))}
                     </span>
                   </div>
@@ -695,15 +695,15 @@ const KpiCard: React.FC<{
   valueClass: string;
   icon: React.ReactNode;
 }> = ({ label, value, sub, valueClass, icon }) => (
-  <div className="rounded-2xl border border-white/10 bg-[#131722] p-5">
+  <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-5">
     <div className="flex items-center justify-between mb-3">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">{label}</span>
-      <span className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">{label}</span>
+      <span className="w-8 h-8 rounded-lg bg-white/5 border border-zinc-200 dark:border-white/10 flex items-center justify-center">
         {icon}
       </span>
     </div>
     <p className={`font-mono tabular-nums text-2xl font-bold ${valueClass}`}>{value}</p>
-    <p className="text-[11px] text-zinc-500 mt-1">{sub}</p>
+    <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">{sub}</p>
   </div>
 );
 
@@ -734,21 +734,21 @@ const OrdersTab: React.FC<{
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="rounded-2xl border border-white/10 bg-[#131722] p-4 flex flex-col lg:flex-row gap-3">
+      <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-4 flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             placeholder="Search order #, customer, reference #, sender..."
-            className="w-full min-h-[42px] pl-9 pr-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
+            className="w-full min-h-[42px] pl-9 pr-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-blue-500"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => onStatusFilter(e.target.value as any)}
-          className="min-h-[42px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-zinc-200 focus:outline-none focus:border-blue-500"
+          className="min-h-[42px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-blue-500"
         >
           <option value="all">All Payment Statuses</option>
           <option value="awaiting">Awaiting Verification</option>
@@ -759,7 +759,7 @@ const OrdersTab: React.FC<{
         <select
           value={methodFilter}
           onChange={(e) => onMethodFilter(e.target.value as any)}
-          className="min-h-[42px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-zinc-200 focus:outline-none focus:border-blue-500"
+          className="min-h-[42px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-blue-500"
         >
           <option value="all">All Payment Methods</option>
           <option value="gcash">GCash</option>
@@ -770,36 +770,36 @@ const OrdersTab: React.FC<{
       </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#131722] text-center py-16 px-4">
-          <Receipt className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
-          <p className="text-sm text-zinc-400">No orders match your current filters.</p>
+        <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] text-center py-16 px-4">
+          <Receipt className="w-8 h-8 text-zinc-500 dark:text-zinc-600 mx-auto mb-3" />
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">No orders match your current filters.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {orders.map((o) => {
             const status = o.status ?? 'pending';
             return (
-              <div key={o.orderNumber} className="rounded-2xl border border-white/10 bg-[#131722] p-4 sm:p-5">
+              <div key={o.orderNumber} className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-4 sm:p-5">
                 <div className="flex flex-col lg:flex-row lg:items-start gap-4">
                   {/* Order core */}
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-white">{o.orderNumber}</span>
+                      <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-white">{o.orderNumber}</span>
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${STATUS_STYLES[status]}`}>
                         {STATUS_LABELS[status]}
                       </span>
-                      <span className="text-[11px] text-zinc-500">{o.createdAt}</span>
+                      <span className="text-[11px] text-zinc-400 dark:text-zinc-500">{o.createdAt}</span>
                     </div>
-                    <p className="text-sm text-zinc-200">
+                    <p className="text-sm text-zinc-700 dark:text-zinc-200">
                       {o.customer.fullName} · {o.customer.contactNumber}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400 dark:text-zinc-500">
                       {o.customer.address}, {o.customer.city} {o.customer.province} {o.customer.postalCode}
                     </p>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">
                       {o.items.map((i) => `${i.product.name} (${i.size}×${i.quantity})`).join(', ')}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400 dark:text-zinc-500">
                       {METHOD_LABELS[o.customer.paymentMethod]}
                       {o.customer.referenceNumber ? ` · Ref: ${o.customer.referenceNumber}` : ''}
                       {o.customer.ewalletAccountName ? ` · Sender: ${o.customer.ewalletAccountName}` : ''}
@@ -809,7 +809,7 @@ const OrdersTab: React.FC<{
 
                   {/* Total + actions */}
                   <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
-                    <span className="font-mono tabular-nums text-lg font-bold text-white">
+                    <span className="font-mono tabular-nums text-lg font-bold text-zinc-900 dark:text-white">
                       {formatPhp(o.summary.total)}
                     </span>
                     <div className="flex flex-wrap gap-2">
@@ -831,7 +831,7 @@ const OrdersTab: React.FC<{
                       <select
                         value={status}
                         onChange={(e) => onSetStatus(o.orderNumber, e.target.value as OrderStatus)}
-                        className="min-h-[32px] px-2 rounded-lg text-[11px] border border-white/10 bg-[#0B0E14] text-zinc-200 focus:outline-none focus:border-blue-500"
+                        className="min-h-[32px] px-2 rounded-lg text-[11px] border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-zinc-700 dark:text-zinc-200 focus:outline-none focus:border-blue-500"
                         aria-label={`Update fulfillment for ${o.orderNumber}`}
                       >
                         <option value="pending">Pending</option>
@@ -990,53 +990,53 @@ const CatalogTab: React.FC<{
       </div>
 
       {/* Add new design */}
-      <div className="rounded-2xl border border-white/10 bg-[#131722] p-5">
-        <h2 className="text-sm font-semibold text-white mb-4">Add New T-Shirt Design</h2>
+      <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-5">
+        <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-4">Add New T-Shirt Design</h2>
         <form onSubmit={handleCreateDesign} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Design Title</label>
+              <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-1">Design Title</label>
               <input
                 type="text"
                 value={designTitle}
                 onChange={(e) => setDesignTitle(e.target.value)}
                 placeholder="e.g. Hello 2027 — Celebration Tee"
-                className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+                className="w-full min-h-[40px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Price (₱)</label>
+              <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-1">Price (₱)</label>
               <input
                 type="number"
                 min={1}
                 value={designPrice}
                 onChange={(e) => setDesignPrice(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm font-mono text-white focus:outline-none focus:border-blue-500"
+                className="w-full min-h-[40px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm font-mono text-zinc-900 dark:text-white focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Design Description</label>
+            <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-1">Design Description</label>
             <textarea
               value={designDescription}
               onChange={(e) => setDesignDescription(e.target.value)}
               placeholder="Describe the graphic, placement, and vibe of this design."
-              className="w-full min-h-[84px] px-3 py-2 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+              className="w-full min-h-[84px] px-3 py-2 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 mb-2">Design Images (Front, Back, Right, Left)</label>
+            <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-2">Design Images (Front, Back, Right, Left)</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {DESIGN_IMAGE_FIELDS.map((f) => (
-                <div key={f.key} className="rounded-xl border border-white/10 bg-[#0B0E14] p-3">
-                  <label className="block text-[11px] font-semibold text-zinc-300 mb-1.5">{f.label}</label>
+                <div key={f.key} className="rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] p-3">
+                  <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 mb-1.5">{f.label}</label>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => handleDesignImageChange(f.key, e.target.files?.[0] ?? null)}
-                    className="block w-full text-[11px] text-zinc-400 file:mr-2 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-[11px] file:font-semibold file:text-white hover:file:bg-white/20"
+                    className="block w-full text-[11px] text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 file:mr-2 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-[11px] file:font-semibold file:text-zinc-900 dark:text-white hover:file:bg-white/20"
                   />
-                  <p className="mt-1 text-[10px] text-zinc-500">{f.hint}</p>
+                  <p className="mt-1 text-[10px] text-zinc-400 dark:text-zinc-500">{f.hint}</p>
                   {designImages[f.key] && (
                     <p className="mt-1 text-[10px] text-emerald-400 font-medium">Attached: {designImages[f.key].name}</p>
                   )}
@@ -1047,7 +1047,7 @@ const CatalogTab: React.FC<{
           <button
             type="submit"
             disabled={creatingDesign}
-            className="min-h-[40px] px-4 rounded-xl bg-[#1D63ED] text-white text-xs font-semibold hover:bg-blue-500 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+            className="min-h-[40px] px-4 rounded-xl bg-[#1D63ED] text-zinc-900 dark:text-white text-xs font-semibold hover:bg-blue-500 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
           >
             {creatingDesign ? 'Adding…' : 'Add Design'}
           </button>
@@ -1112,55 +1112,55 @@ const ProductRow: React.FC<{
   };
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#131722] p-4 sm:p-5">
+    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#131722] p-4 sm:p-5">
       <div className="flex flex-col xl:flex-row gap-5">
         {/* Left: identity */}
         <div className="flex items-start gap-4 xl:w-[320px] shrink-0">
           <img
             src={product.images[0]?.src}
             alt={product.name}
-            className="w-16 h-20 object-contain bg-[#0B0E14] border border-white/10 rounded-lg p-1 shrink-0"
+            className="w-16 h-20 object-contain bg-white dark:bg-[#0B0E14] border border-zinc-200 dark:border-white/10 rounded-lg p-1 shrink-0"
           />
           <div className="min-w-0">
             <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-blue-400 bg-blue-500/10 border border-blue-500/20 rounded px-1.5 py-0.5">
               {product.collectionTheme}
             </span>
-            <h3 className="font-semibold text-sm text-white mt-1.5 leading-snug">{product.name}</h3>
-            <p className="font-mono text-[11px] text-zinc-500 mt-0.5">ID: {product.id}</p>
+            <h3 className="font-semibold text-sm text-zinc-900 dark:text-white mt-1.5 leading-snug">{product.name}</h3>
+            <p className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5">ID: {product.id}</p>
           </div>
         </div>
 
         {/* Controls */}
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Price (₱)</label>
+            <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-1">Price (₱)</label>
             <input
               type="number"
               min={1}
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm font-mono text-white focus:outline-none focus:border-blue-500"
+              className="w-full min-h-[40px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm font-mono text-zinc-900 dark:text-white focus:outline-none focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Compare-At (₱)</label>
+            <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-1">Compare-At (₱)</label>
             <input
               type="number"
               min={0}
               value={compareAt}
               onChange={(e) => setCompareAt(e.target.value)}
               placeholder="Optional"
-              className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm font-mono text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+              className="w-full min-h-[40px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm font-mono text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Badge / Tag</label>
+            <label className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 mb-1">Badge / Tag</label>
             <input
               type="text"
               value={tag}
               onChange={(e) => setTag(e.target.value)}
               placeholder="Best Seller"
-              className="w-full min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#0B0E14] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
+              className="w-full min-h-[40px] px-3 rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14] text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-600 focus:outline-none focus:border-blue-500"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -1184,7 +1184,7 @@ const ProductRow: React.FC<{
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full min-h-[40px] px-4 rounded-lg bg-[#1D63ED] text-white text-xs font-semibold hover:bg-blue-500 transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+            className="w-full min-h-[40px] px-4 rounded-lg bg-[#1D63ED] text-zinc-900 dark:text-white text-xs font-semibold hover:bg-blue-500 transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
           >
             <Save className="w-3.5 h-3.5" />
             {saving ? 'Saving…' : 'Save'}
@@ -1204,15 +1204,15 @@ const OrderDetailModal: React.FC<{ order: OrderReceipt; onClose: () => void }> =
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#131722] rounded-2xl border border-white/10 shadow-2xl p-6">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#131722] rounded-2xl border border-zinc-200 dark:border-white/10 shadow-2xl p-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h3 className="font-display text-lg font-bold text-white">Order {order.orderNumber}</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">Placed {order.createdAt}</p>
+            <h3 className="font-display text-lg font-bold text-zinc-900 dark:text-white">Order {order.orderNumber}</h3>
+            <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">Placed {order.createdAt}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:bg-white/10"
+            className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 hover:bg-white/10"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -1221,55 +1221,55 @@ const OrderDetailModal: React.FC<{ order: OrderReceipt; onClose: () => void }> =
 
         <div className="space-y-3 text-sm">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Customer</p>
-            <p className="text-white font-medium">{order.customer.fullName} · {order.customer.email}</p>
-            <p className="text-zinc-400">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Customer</p>
+            <p className="text-zinc-900 dark:text-white font-medium">{order.customer.fullName} · {order.customer.email}</p>
+            <p className="text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">
               {order.customer.address}, {order.customer.city} {order.customer.province} {order.customer.postalCode}
             </p>
-            <p className="text-zinc-400">Contact: {order.customer.contactNumber}</p>
+            <p className="text-zinc-500 dark:text-zinc-400 dark:text-zinc-400">Contact: {order.customer.contactNumber}</p>
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Payment</p>
-            <p className="text-white font-medium">{METHOD_LABELS[order.customer.paymentMethod]}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Payment</p>
+            <p className="text-zinc-900 dark:text-white font-medium">{METHOD_LABELS[order.customer.paymentMethod]}</p>
             {order.customer.referenceNumber && (
-              <p className="text-zinc-400 font-mono text-xs">Ref: {order.customer.referenceNumber}</p>
+              <p className="text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 font-mono text-xs">Ref: {order.customer.referenceNumber}</p>
             )}
             {order.customer.ewalletAccountName && (
-              <p className="text-zinc-400 text-xs">Sender: {order.customer.ewalletAccountName} ({order.customer.ewalletNumber})</p>
+              <p className="text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 text-xs">Sender: {order.customer.ewalletAccountName} ({order.customer.ewalletNumber})</p>
             )}
             {order.customer.bankAccountName && (
-              <p className="text-zinc-400 text-xs">Sender: {order.customer.bankAccountName} · {order.customer.bankName} ({order.customer.bankAccountNumber})</p>
+              <p className="text-zinc-500 dark:text-zinc-400 dark:text-zinc-400 text-xs">Sender: {order.customer.bankAccountName} · {order.customer.bankName} ({order.customer.bankAccountNumber})</p>
             )}
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Receipt</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-1">Receipt</p>
             {proof ? (
               <button onClick={() => setProofOpen(true)} className="group relative w-full">
                 <img
                   src={proof}
                   alt="Payment proof"
-                  className="w-full max-h-48 object-contain rounded-lg border border-white/10 bg-[#0B0E14]"
+                  className="w-full max-h-48 object-contain rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0B0E14]"
                 />
                 <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 transition-colors rounded-lg">
-                  <Eye className="w-6 h-6 text-white opacity-0 group-hover:opacity-100" />
+                  <Eye className="w-6 h-6 text-zinc-900 dark:text-white opacity-0 group-hover:opacity-100" />
                 </span>
               </button>
             ) : (
-              <p className="text-zinc-500 text-xs">No payment proof attached.</p>
+              <p className="text-zinc-400 dark:text-zinc-500 text-xs">No payment proof attached.</p>
             )}
           </div>
 
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">Items</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-1">Items</p>
             {order.items.map((item, idx) => (
-              <div key={idx} className="flex justify-between text-sm py-1 border-b border-white/5 last:border-0">
-                <span className="text-zinc-200">{item.product.name} · {item.size} × {item.quantity}</span>
-                <span className="font-mono text-white">{formatPhp(item.lineTotal)}</span>
+              <div key={idx} className="flex justify-between text-sm py-1 border-b border-zinc-200 dark:border-white/5 last:border-0">
+                <span className="text-zinc-700 dark:text-zinc-200">{item.product.name} · {item.size} × {item.quantity}</span>
+                <span className="font-mono text-zinc-900 dark:text-white">{formatPhp(item.lineTotal)}</span>
               </div>
             ))}
-            <div className="flex justify-between text-sm pt-2 font-bold text-white">
+            <div className="flex justify-between text-sm pt-2 font-bold text-zinc-900 dark:text-white">
               <span>Total</span>
               <span className="font-mono">{formatPhp(order.summary.total)}</span>
             </div>
@@ -1280,7 +1280,7 @@ const OrderDetailModal: React.FC<{ order: OrderReceipt; onClose: () => void }> =
       {proofOpen && proof && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4" onClick={() => setProofOpen(false)}>
           <img src={proof} alt="Payment proof full" className="max-w-full max-h-full object-contain rounded-lg" />
-          <button className="absolute top-4 right-4 p-2 rounded-lg bg-white/10 text-white" aria-label="Close receipt">
+          <button className="absolute top-4 right-4 p-2 rounded-lg bg-white/10 text-zinc-900 dark:text-white" aria-label="Close receipt">
             <X className="w-5 h-5" />
           </button>
         </div>
