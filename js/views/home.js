@@ -1,7 +1,11 @@
 import { formatPhp } from '../store.js';
+import { getColorImages, getProductColorOptions } from '../data.js';
 import { bindImageFallbacks, escapeHtml, initReveal } from '../dom.js';
 import { icon } from '../icons.js';
 import { productCardHtml } from '../components/product-card.js';
+
+const PRODUCT_CYCLE_MS = 4500;
+const COLOR_CYCLE_MS = 45000;
 
 const HERO_SPOTLIGHT_IDS = [
   'chk-2027-007',
@@ -21,8 +25,10 @@ const MARQUEE_ITEMS = [
 
 export function mountHome(container, ctx) {
   let activeIdx = 0;
+  let activeColorIdx = 0;
   let autoCycle = true;
   let timer = null;
+  let colorTimer = null;
 
   container.innerHTML = `
     <div class="view home-view">
@@ -154,6 +160,9 @@ export function mountHome(container, ctx) {
     const heroProducts = getHeroProducts();
     const product = activeProduct();
     if (!product) return;
+    const colors = getProductColorOptions(product);
+    const color = colors[activeColorIdx % colors.length] ?? colors[0];
+    const image = getColorImages(product, color.id)[0] ?? product.images[0];
 
     stage.innerHTML = `
       <div class="hero-halo" aria-hidden="true"></div>
@@ -163,26 +172,35 @@ export function mountHome(container, ctx) {
           <p class="hero-stage-eyebrow">Featured Drop · ${escapeHtml(product.collectionTheme)}</p>
           <button type="button" class="hero-stage-name" data-home-action="select-active">${escapeHtml(product.name)}</button>
         </div>
-        <span class="hero-stage-price">${formatPhp(product.price)}</span>
+        <div class="hero-stage-meta">
+          <span class="hero-stage-price">${formatPhp(product.price)}</span>
+          <span class="hero-color-label" data-hero-color="${escapeHtml(color.id)}">
+            <span class="hero-color-dot" style="--swatch:${escapeHtml(color.hex)}"></span>
+            ${escapeHtml(color.name)}
+          </span>
+        </div>
       </div>
 
       <div class="hero-image-area">
-        <button type="button" class="hero-tilt has-fallback" data-home-action="select-active" aria-label="Inspect ${escapeHtml(product.name)}">
+        <button type="button" class="hero-tilt has-fallback" data-home-action="select-active" aria-label="Inspect ${escapeHtml(product.name)} in ${escapeHtml(color.name)}">
           <div class="media-fallback" aria-hidden="true">${icon('shirt', 'i-64')}<span>${escapeHtml(product.name)}</span></div>
-          <img class="hero-image animate-float-slow" src="${escapeHtml(product.images[0].src)}" alt="${escapeHtml(product.name)}" data-fallback />
+          <img class="hero-image animate-float-slow" src="${escapeHtml(image.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(color.name)}" data-fallback />
         </button>
       </div>
 
       <div class="hero-controls">
         <div class="hero-thumbs">
           ${heroProducts
-            .map(
-              (item, idx) => `
-                <button type="button" class="hero-thumb ${idx === activeIdx ? 'is-active' : ''}" data-home-action="thumb" data-index="${idx}" aria-label="Preview ${escapeHtml(item.name)}">
-                  <img src="${escapeHtml(item.images[0].src)}" alt="${escapeHtml(item.name)}" />
+            .map((item, idx) => {
+              const itemColors = getProductColorOptions(item);
+              const itemColor = itemColors[activeColorIdx % itemColors.length] ?? itemColors[0];
+              const itemImage = getColorImages(item, itemColor.id)[0] ?? item.images[0];
+              return `
+                <button type="button" class="hero-thumb ${idx === activeIdx ? 'is-active' : ''}" data-home-action="thumb" data-index="${idx}" aria-label="Preview ${escapeHtml(item.name)} in ${escapeHtml(itemColor.name)}" title="${escapeHtml(item.name)} — ${escapeHtml(itemColor.name)}">
+                  <img src="${escapeHtml(itemImage.src)}" alt="${escapeHtml(item.name)} — ${escapeHtml(itemColor.name)}" />
                   ${idx === activeIdx && autoCycle ? '<span class="hero-progress" aria-hidden="true"></span>' : ''}
-                </button>`
-            )
+                </button>`;
+            })
             .join('')}
         </div>
 
@@ -209,14 +227,26 @@ export function mountHome(container, ctx) {
 
   function scheduleTimer() {
     window.clearInterval(timer);
+    window.clearInterval(colorTimer);
     timer = null;
+    colorTimer = null;
     if (!autoCycle) return;
+
     timer = window.setInterval(() => {
       const len = getHeroProducts().length;
       if (len <= 0) return;
       activeIdx = (activeIdx + 1) % len;
       renderStage();
-    }, 4500);
+    }, PRODUCT_CYCLE_MS);
+
+    colorTimer = window.setInterval(() => {
+      const product = activeProduct();
+      if (!product) return;
+      const colorCount = getProductColorOptions(product).length;
+      if (colorCount <= 1) return;
+      activeColorIdx = (activeColorIdx + 1) % colorCount;
+      renderStage();
+    }, COLOR_CYCLE_MS);
   }
 
   root.addEventListener('click', (event) => {
@@ -280,6 +310,7 @@ export function mountHome(container, ctx) {
     },
     destroy() {
       window.clearInterval(timer);
+      window.clearInterval(colorTimer);
     },
   };
 }

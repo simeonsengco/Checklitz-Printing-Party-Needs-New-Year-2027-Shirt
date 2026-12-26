@@ -65,4 +65,5 @@ tests/store.test.js      Node test runner suite
 - API routes persist orders/overrides/designs under `/tmp/checklitz`. On Vercel this storage is per-instance and ephemeral; swap `api/_lib/store.js` for a durable store (Vercel KV, Postgres, etc.) for production order management.
 - Cart, orders, theme, product overrides, and custom designs are cached in `localStorage`; admin writes sync to the API when a session is active.
 - Every catalog shirt comes in Royal Cobalt Blue, White, and Aqua Splash. Color mockups live in `assets/images/` as `*-white.webp` and `*-aqua.webp` alongside the blue source PNGs. Cart lines, orders, and receipts track the selected color; custom admin designs use a single color.
+- The home hero cycles featured designs every 4.5 seconds and rotates the shirt color (Royal Cobalt Blue → White → Aqua Splash) every 45 seconds. Pausing the hero reel or picking a thumbnail stops both cycles.
 - Payments are logged for manual verification (GCash, Maya, Land Bank transfer, or COD). No live payment gateway is charged.
