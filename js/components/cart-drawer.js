@@ -32,7 +32,7 @@ export function mountCartDrawer(container, ctx) {
             <div class="cart-empty-icon">${icon('shopping-bag', 'i-24')}</div>
             <p class="cart-empty-title">Your shopping bag is empty</p>
             <p class="cart-empty-copy">Explore the 2027 New Year Collection and add your favorite shirt designs.</p>
-            <button type="button" class="btn btn-primary" data-cart-action="continue">Shop 2027 Tees</button>
+            <button type="button" class="btn btn-primary" data-cart-action="continue">Browse Shirts</button>
           </div>`
         : cart
             .map((item) => {
