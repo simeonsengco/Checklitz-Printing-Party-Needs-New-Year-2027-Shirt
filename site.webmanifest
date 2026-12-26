@@ -8,8 +8,8 @@
   "theme_color": "#0D3BFF",
   "icons": [
     {
-      "src": "/assets/images/logo.png",
-      "type": "image/png",
+      "src": "/assets/images/logo.webp",
+      "type": "image/webp",
       "sizes": "any",
       "purpose": "any"
     }

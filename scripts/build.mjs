@@ -4,8 +4,10 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +22,14 @@ function countFiles(dir) {
     count += statSync(full).isDirectory() ? countFiles(full) : 1;
   }
   return count;
+}
+
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};:(),\[\]])\s*/g, '$1')
+    .trim();
 }
 
 const STATIC_FILES = ['index.html', 'site.webmanifest'];
@@ -43,7 +53,15 @@ for (const dir of STATIC_DIRS) {
     console.error(`Missing required static directory: ${dir}`);
     process.exit(1);
   }
-  cpSync(source, path.join(dist, dir), { recursive: true });
+  if (dir === 'css') {
+    const files = readdirSync(source).filter((f) => f.endsWith('.css'));
+    for (const cssFile of files) {
+      const cssSrc = readFileSync(path.join(source, cssFile), 'utf8');
+      writeFileSync(path.join(dist, cssFile), minifyCss(cssSrc));
+    }
+  } else {
+    cpSync(source, path.join(dist, dir), { recursive: true });
+  }
 }
 
 console.log(`Built dist/ with ${countFiles(dist)} static files.`);

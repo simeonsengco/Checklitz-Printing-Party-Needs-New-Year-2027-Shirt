@@ -127,11 +127,11 @@ export function mountHome(container, ctx) {
 
           <div class="spotlight-gallery">
             <button type="button" class="spotlight-card" data-home-spotlight="chk-2027-005">
-              <img src="/assets/images/shirt-005-front.png" alt="2027 Club New Year New Era Front Print" />
+              <img loading="lazy" src="/assets/images/shirt-005-front.webp" alt="2027 Club New Year New Era Front Print" />
               <span>Front Chest Print</span>
             </button>
             <button type="button" class="spotlight-card" data-home-spotlight="chk-2027-005">
-              <img src="/assets/images/shirt-005-back.png" alt="2027 Club Fire Goat Back Neck Crest" />
+              <img loading="lazy" src="/assets/images/shirt-005-back.webp" alt="2027 Club Fire Goat Back Neck Crest" />
               <span>2027 Club Back Crest</span>
             </button>
           </div>
@@ -197,7 +197,7 @@ export function mountHome(container, ctx) {
               const itemImage = getColorImages(item, itemColor.id)[0] ?? item.images[0];
               return `
                 <button type="button" class="hero-thumb ${idx === activeIdx ? 'is-active' : ''}" data-home-action="thumb" data-index="${idx}" aria-label="Preview ${escapeHtml(item.name)} in ${escapeHtml(itemColor.name)}" title="${escapeHtml(item.name)} — ${escapeHtml(itemColor.name)}">
-                  <img src="${escapeHtml(itemImage.src)}" alt="${escapeHtml(item.name)} — ${escapeHtml(itemColor.name)}" />
+                  <img src="${escapeHtml(itemImage.src)}" loading="lazy" alt="${escapeHtml(item.name)} — ${escapeHtml(itemColor.name)}" />
                   ${idx === activeIdx && autoCycle ? '<span class="hero-progress" aria-hidden="true"></span>' : ''}
                 </button>`;
             })

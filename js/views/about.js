@@ -48,13 +48,13 @@ export function mountAbout(container, ctx) {
             </div>
           </div>
 
-          <div class="about-media">
-            <img class="about-logo" src="${BRAND_LOGO_URL}" alt="${escapeHtml(BUSINESS_INFO.name)}" />
-            <div class="about-media-grid">
-              <img src="/assets/images/shirt-003.png" alt="Year of the Fire Goat Tee" />
-              <img src="/assets/images/shirt-007.png" alt="Fire Goat Social Club Tee" />
+            <div class="about-media">
+              <img class="about-logo" loading="lazy" width="600" height="200" src="${BRAND_LOGO_URL}" alt="${escapeHtml(BUSINESS_INFO.name)}" />
+              <div class="about-media-grid">
+                <img loading="lazy" width="1200" height="1680" src="/assets/images/shirt-003.webp" alt="Year of the Fire Goat Tee" />
+                <img loading="lazy" width="1200" height="1680" src="/assets/images/shirt-007.webp" alt="Fire Goat Social Club Tee" />
+              </div>
             </div>
-          </div>
         </section>
 
         <section class="about-services">
@@ -88,7 +88,7 @@ export function mountAbout(container, ctx) {
               <p class="banner-card-address">${escapeHtml(BUSINESS_INFO.address)}</p>
             </div>
             <div class="banner-media">
-              <img src="${SERVICES_BANNER_URL}" alt="Checklitz Printing and Party Needs complete services and Navotas City address banner" />
+              <img loading="lazy" width="1600" height="900" src="${SERVICES_BANNER_URL}" alt="Checklitz Printing and Party Needs complete services and Navotas City address banner" />
             </div>
           </div>
         </section>

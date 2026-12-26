@@ -1,5 +1,5 @@
-export const BRAND_LOGO_URL = '/assets/images/logo.png';
-export const SERVICES_BANNER_URL = '/assets/images/services.jpg';
+export const BRAND_LOGO_URL = '/assets/images/logo.webp';
+export const SERVICES_BANNER_URL = '/assets/images/services.webp';
 
 export const BUSINESS_INFO = {
   name: 'Checklitz Printing & Party Needs',
@@ -59,7 +59,7 @@ function buildColorVariants(images) {
       src:
         color.id === DEFAULT_COLOR_ID
           ? image.src
-          : image.src.replace(/\.png$/i, `-${COLOR_FILE_SUFFIX[color.id]}.webp`),
+          : image.src.replace(/\.webp$/i, `-${COLOR_FILE_SUFFIX[color.id]}.webp`),
     })),
   }));
 }
@@ -112,7 +112,7 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-001.png',
+        src: '/assets/images/shirt-001.webp',
         label: 'Front View',
       },
     ],
@@ -146,7 +146,7 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-002.png',
+        src: '/assets/images/shirt-002.webp',
         label: 'Front View',
       },
     ],
@@ -180,7 +180,7 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-003.png',
+        src: '/assets/images/shirt-003.webp',
         label: 'Front View',
       },
     ],
@@ -213,7 +213,7 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-004.png',
+        src: '/assets/images/shirt-004.webp',
         label: 'Front View',
       },
     ],
@@ -247,11 +247,11 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-005-front.png',
+        src: '/assets/images/shirt-005-front.webp',
         label: 'Front Print',
       },
       {
-        src: '/assets/images/shirt-005-back.png',
+        src: '/assets/images/shirt-005-back.webp',
         label: 'Back Neck Crest',
       },
     ],
@@ -285,11 +285,11 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-006-front.png',
+        src: '/assets/images/shirt-006-front.webp',
         label: 'Front Print',
       },
       {
-        src: '/assets/images/shirt-006-back.png',
+        src: '/assets/images/shirt-006-back.webp',
         label: 'Back Neck Crest',
       },
     ],
@@ -323,7 +323,7 @@ const BASE_PRODUCTS = [
     sizes: ALL_SIZES,
     images: [
       {
-        src: '/assets/images/shirt-007.png',
+        src: '/assets/images/shirt-007.webp',
         label: 'Front View',
       },
     ],
