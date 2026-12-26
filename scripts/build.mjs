@@ -54,10 +54,11 @@ for (const dir of STATIC_DIRS) {
     process.exit(1);
   }
   if (dir === 'css') {
+    mkdirSync(path.join(dist, 'css'), { recursive: true });
     const files = readdirSync(source).filter((f) => f.endsWith('.css'));
     for (const cssFile of files) {
       const cssSrc = readFileSync(path.join(source, cssFile), 'utf8');
-      writeFileSync(path.join(dist, cssFile), minifyCss(cssSrc));
+      writeFileSync(path.join(dist, 'css', cssFile), minifyCss(cssSrc));
     }
   } else {
     cpSync(source, path.join(dist, dir), { recursive: true });
