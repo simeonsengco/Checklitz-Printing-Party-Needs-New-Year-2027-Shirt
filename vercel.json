@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "env": {
     "ADMIN_EMAIL": "sengcosimeon1106@gmail.com",
     "ADMIN_PASSWORD": "CaputDraconis_1106",

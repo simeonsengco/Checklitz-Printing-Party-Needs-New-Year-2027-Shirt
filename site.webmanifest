@@ -1,0 +1,17 @@
+{
+  "name": "Checklitz Printing & Party Needs",
+  "short_name": "Checklitz",
+  "description": "Custom graphic apparel, seasonal drops, and the 2027 New Year Collection by Checklitz Printing & Party Needs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090D",
+  "theme_color": "#0D3BFF",
+  "icons": [
+    {
+      "src": "/assets/images/logo.png",
+      "type": "image/png",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}
