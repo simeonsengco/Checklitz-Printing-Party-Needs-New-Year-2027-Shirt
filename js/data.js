@@ -38,7 +38,65 @@ export const ALL_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
 export const FREE_SHIPPING_THRESHOLD = 1500;
 export const STANDARD_SHIPPING_FEE = 50;
 
-export const PRODUCTS = [
+export const DEFAULT_COLOR_ID = 'royal-blue';
+
+export const TSHIRT_COLORS = [
+  { id: 'royal-blue', name: 'Royal Cobalt Blue', hex: '#0D3BFF' },
+  { id: 'white', name: 'White', hex: '#F4F6F9' },
+  { id: 'aqua-splash', name: 'Aqua Splash', hex: '#22D3CE' },
+];
+
+const COLOR_FILE_SUFFIX = {
+  white: 'white',
+  'aqua-splash': 'aqua',
+};
+
+function buildColorVariants(images) {
+  return TSHIRT_COLORS.map((color) => ({
+    ...color,
+    images: (images ?? []).map((image) => ({
+      ...image,
+      src:
+        color.id === DEFAULT_COLOR_ID
+          ? image.src
+          : image.src.replace(/\.png$/i, `-${COLOR_FILE_SUFFIX[color.id]}.webp`),
+    })),
+  }));
+}
+
+export function getProductColorOptions(product) {
+  if (Array.isArray(product?.colors) && product.colors.length > 0) {
+    return product.colors;
+  }
+  return [
+    {
+      id: product?.colorId || DEFAULT_COLOR_ID,
+      name: product?.colorName || 'Royal Cobalt Blue',
+      hex: product?.colorHex || '#0D3BFF',
+      images: Array.isArray(product?.images) ? product.images : [],
+    },
+  ];
+}
+
+export function getColorOption(product, colorId) {
+  const options = getProductColorOptions(product);
+  return options.find((color) => color.id === colorId) ?? options[0];
+}
+
+export function getColorImages(product, colorId) {
+  const color = getColorOption(product, colorId);
+  return Array.isArray(color.images) && color.images.length > 0
+    ? color.images
+    : Array.isArray(product?.images)
+      ? product.images
+      : [];
+}
+
+export function getColorName(product, colorId) {
+  return getColorOption(product, colorId).name;
+}
+
+const BASE_PRODUCTS = [
   {
     id: 'chk-2027-001',
     slug: 'hello-2027-make-it-count',
@@ -59,10 +117,10 @@ export const PRODUCTS = [
       },
     ],
     description:
-      'Ring in the new year with high-impact color. Featuring radiant fireworks, bold "Hello" script, glossy rainbow 2027 numerals, and the signature "Make It Count" gold ribbon banner printed cleanly on rich Royal Cobalt.',
+      'Ring in the new year with high-impact color. Featuring radiant fireworks, bold "Hello" script, glossy rainbow 2027 numerals, and the signature "Make It Count" gold ribbon banner printed cleanly on a premium unisex tee.',
     designHighlights: [
       'Full-color front chest print with fireworks, ribbons, and star accents',
-      'Crisp white border outline keeps every color vibrant against cobalt blue',
+      'Crisp white border outline keeps every color vibrant on every shirt color',
       'Smooth, breathable feel built for New Year reunions and everyday street wear',
     ],
     fabricSpecs: {
@@ -131,7 +189,7 @@ export const PRODUCTS = [
     designHighlights: [
       'Detailed Fire Goat zodiac artwork with flame mane and golden horns',
       'Traditional prosperity motifs including red lanterns and gold ingots',
-      'Rich gradient print calibrated for sharp contrast on Royal Cobalt',
+      'Rich gradient print calibrated for sharp contrast across every tee color',
     ],
     fabricSpecs: {
       material: 'Premium Soft-Touch Cotton Blend',
@@ -273,7 +331,7 @@ export const PRODUCTS = [
       'Welcome to the Fire Goat Social Club. Our varsity-jacket goat mascot rocks a party hat and lit sparkler inside a collegiate crest badge bordered with confetti ribbons and bold 2027 lettering.',
     designHighlights: [
       'Collegiate circular seal reading "FIRE GOAT SOCIAL CLUB · 2027 · HAPPY NEW YEAR"',
-      'Vibrant red, gold, and sunburst graphic contrast on Royal Cobalt',
+      'Vibrant red, gold, and sunburst graphic contrast on any colorway',
       'Ideal for barkada matching tees, family New Year outfits, and events',
     ],
     fabricSpecs: {
@@ -285,6 +343,11 @@ export const PRODUCTS = [
     },
   },
 ];
+
+export const PRODUCTS = BASE_PRODUCTS.map((product) => ({
+  ...product,
+  colors: buildColorVariants(product.images),
+}));
 
 export const SIZE_GUIDE_ROWS = [
   { size: 'XS', chestIn: '36"', lengthIn: '25.5"', shoulderIn: '16.5"', chestCm: '91 cm', lengthCm: '65 cm' },

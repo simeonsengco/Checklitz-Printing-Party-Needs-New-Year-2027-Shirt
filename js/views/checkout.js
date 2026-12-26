@@ -1,4 +1,10 @@
-import { BUSINESS_INFO, PH_PROVINCES } from '../data.js';
+import {
+  BUSINESS_INFO,
+  DEFAULT_COLOR_ID,
+  PH_PROVINCES,
+  getColorImages,
+  getColorName,
+} from '../data.js';
 import {
   formatPhp,
   getPaymentMethodSummary,
@@ -95,15 +101,18 @@ export function mountCheckout(container, ctx) {
           .map((item) => {
             const product = productMap.get(item.productId);
             if (!product) return '';
+            const lineColorId = item.colorId || DEFAULT_COLOR_ID;
+            const colorName = getColorName(product, lineColorId);
+            const thumb = getColorImages(product, lineColorId)[0] ?? product.images[0];
             return `
               <div class="checkout-item">
                 <div class="checkout-thumb has-fallback">
                   <div class="media-fallback" aria-hidden="true">${icon('shirt', 'i-20')}</div>
-                  <img src="${escapeHtml(product.images[0].src)}" alt="${escapeHtml(product.name)}" data-fallback />
+                  <img src="${escapeHtml(thumb.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(colorName)}" data-fallback />
                 </div>
                 <div class="checkout-item-info">
                   <p class="checkout-item-name">${escapeHtml(product.name)}</p>
-                  <p class="checkout-item-meta">Size ${escapeHtml(item.size)} × ${item.quantity}</p>
+                  <p class="checkout-item-meta">Size ${escapeHtml(item.size)} · ${escapeHtml(colorName)} × ${item.quantity}</p>
                 </div>
                 <span class="checkout-item-total">${formatPhp(product.price * item.quantity)}</span>
               </div>`;
@@ -287,19 +296,26 @@ export function mountCheckout(container, ctx) {
             <h2 class="detail-label">Items Ordered</h2>
             <div class="confirmation-item-list">
               ${lastOrder.items
-                .map(
-                  (item) => `
+                .map((item) => {
+                  const colorId = item.colorId || DEFAULT_COLOR_ID;
+                  const colorName =
+                    item.colorName || getColorName(item.product, colorId);
+                  const thumb =
+                    getColorImages(item.product, colorId)[0] ??
+                    item.product.images?.[0] ??
+                    {};
+                  return `
                     <div class="confirmation-item">
                       <div class="confirmation-item-left">
-                        <img src="${escapeHtml(item.product.images[0].src)}" alt="${escapeHtml(item.product.name)}" />
+                        <img src="${escapeHtml(thumb.src ?? '')}" alt="${escapeHtml(item.product.name)} — ${escapeHtml(colorName)}" />
                         <div>
                           <p class="strong">${escapeHtml(item.product.name)}</p>
-                          <p class="muted-sm">Size ${escapeHtml(item.size)} × ${item.quantity}</p>
+                          <p class="muted-sm">Size ${escapeHtml(item.size)} · ${escapeHtml(colorName)} × ${item.quantity}</p>
                         </div>
                       </div>
                       <span class="confirmation-item-total">${formatPhp(item.lineTotal)}</span>
-                    </div>`
-                )
+                    </div>`;
+                })
                 .join('')}
             </div>
 
@@ -513,6 +529,7 @@ export function mountCheckout(container, ctx) {
         cart: ctx.state.cart.map((c) => ({
           productId: c.productId,
           size: c.size,
+          colorId: c.colorId || DEFAULT_COLOR_ID,
           quantity: c.quantity,
         })),
         form: {

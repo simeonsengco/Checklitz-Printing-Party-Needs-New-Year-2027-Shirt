@@ -2,6 +2,8 @@ import { readOrders, writeOrders } from './_lib/store.js';
 
 const FREE_SHIPPING_THRESHOLD = 1500;
 const STANDARD_SHIPPING_FEE = 50;
+const DEFAULT_COLOR_ID = 'royal-blue';
+const DEFAULT_COLOR_NAME = 'Royal Cobalt Blue';
 
 function isImageHeader(buffer) {
   if (!buffer || buffer.length < 12) return false;
@@ -54,11 +56,31 @@ export default function handler(req, res) {
       const product = productMap.get(ci?.productId);
       if (!product) return res.status(400).json({ error: `Unknown product ${ci?.productId}.` });
       if (product.soldOut) return res.status(409).json({ error: `${product.name} is sold out.` });
+      const colorId =
+        typeof ci.colorId === 'string' && ci.colorId.trim()
+          ? ci.colorId.trim()
+          : DEFAULT_COLOR_ID;
+      const colors = Array.isArray(product.colors) ? product.colors : [];
+      const selectedColor = colors.find((color) => color && color.id === colorId);
+      if (!selectedColor && !(colorId === DEFAULT_COLOR_ID && colors.length === 0)) {
+        return res
+          .status(400)
+          .json({ error: `Invalid color ${colorId} for ${product.name}.` });
+      }
+      const colorName =
+        selectedColor?.name || product.colorName || DEFAULT_COLOR_NAME;
       const qty = Math.min(99, Math.max(1, Math.floor(ci.quantity)));
       const lineTotal = product.price * qty;
       itemsCount += qty;
       subtotal += lineTotal;
-      resolvedItems.push({ product, size: ci.size, quantity: qty, lineTotal });
+      resolvedItems.push({
+        product,
+        size: ci.size,
+        colorId,
+        colorName,
+        quantity: qty,
+        lineTotal,
+      });
     }
     if (itemsCount === 0) return res.status(400).json({ error: 'Cart is empty.' });
 

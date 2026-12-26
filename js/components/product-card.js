@@ -1,21 +1,47 @@
 import { formatPhp } from '../store.js';
+import { DEFAULT_COLOR_ID, getColorImages, getProductColorOptions } from '../data.js';
 import { escapeHtml } from '../dom.js';
 import { icon } from '../icons.js';
 
 export function productCardHtml(product, index = 0) {
-  const hasBack = product.images.length > 1;
-  const front = product.images[0];
-  const back = hasBack ? product.images[1] : null;
+  const colors = getProductColorOptions(product);
+  const defaultColor = colors.find((color) => color.id === DEFAULT_COLOR_ID) ?? colors[0];
+  const defaultImages = getColorImages(product, defaultColor.id);
+  const hasBack = defaultImages.length > 1;
+  const front = defaultImages[0] ?? product.images[0];
+  const back = hasBack ? defaultImages[1] : null;
   const delay = Math.min(index * 50, 250);
   const soldOut = Boolean(product.soldOut);
+  const colorDots =
+    colors.length > 1
+      ? `
+        <div class="product-colors" role="group" aria-label="Preview colors for ${escapeHtml(product.name)}">
+          ${colors
+            .map(
+              (color) => `
+                <button
+                  type="button"
+                  class="product-color-dot${color.id === defaultColor.id ? ' is-active' : ''}"
+                  style="--swatch:${escapeHtml(color.hex)}"
+                  data-card-color="${escapeHtml(color.id)}"
+                  data-id="${escapeHtml(product.id)}"
+                  aria-label="Show ${escapeHtml(color.name)}"
+                  aria-pressed="${color.id === defaultColor.id}"
+                  title="${escapeHtml(color.name)}"
+                ></button>
+              `
+            )
+            .join('')}
+        </div>`
+      : '';
 
   return `
-    <article class="product-card reveal" style="--reveal-delay:${delay}ms">
+    <article class="product-card reveal" style="--reveal-delay:${delay}ms" data-selected-color="${escapeHtml(defaultColor.id)}">
       <div class="product-media has-fallback${hasBack ? ' has-back' : ''}">
         <div class="product-glow" aria-hidden="true"></div>
         <button type="button" class="product-open" data-action="select-product" data-id="${escapeHtml(product.id)}" aria-label="View details for ${escapeHtml(product.name)}">
-          <img class="product-img product-img-front" src="${escapeHtml(front.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(front.label)}" data-fallback />
-          ${back ? `<img class="product-img product-img-back" src="${escapeHtml(back.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(back.label)}" data-fallback />` : ''}
+          <img class="product-img product-img-front" src="${escapeHtml(front.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(defaultColor.name)} — ${escapeHtml(front.label)}" data-fallback />
+          ${back ? `<img class="product-img product-img-back" src="${escapeHtml(back.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(defaultColor.name)} — ${escapeHtml(back.label)}" data-fallback />` : ''}
         </button>
 
         <div class="media-fallback" aria-hidden="true">
@@ -44,7 +70,8 @@ export function productCardHtml(product, index = 0) {
             <button type="button" data-action="select-product" data-id="${escapeHtml(product.id)}">${escapeHtml(product.name)}</button>
           </h3>
 
-          <p class="product-sub">${escapeHtml(product.colorName)} · XS–2XL</p>
+          <p class="product-sub">${escapeHtml(colors.length > 1 ? `${colors.length} Colors` : defaultColor.name)} · XS–2XL</p>
+          ${colorDots}
         </div>
 
         <div class="product-buy">

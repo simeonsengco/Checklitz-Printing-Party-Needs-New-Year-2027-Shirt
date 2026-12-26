@@ -1,4 +1,10 @@
-import { PRODUCTS as BASE_PRODUCTS } from './data.js';
+import {
+  DEFAULT_COLOR_ID,
+  PRODUCTS as BASE_PRODUCTS,
+  getColorImages,
+  getColorOption,
+  getProductColorOptions,
+} from './data.js';
 import {
   calculateCartTotals,
   removeCartItem,
@@ -69,10 +75,12 @@ function parseHash() {
   } catch {
     raw = '';
   }
-  if (!raw) return { route: 'home', productId: null };
+  if (!raw) return { route: 'home', productId: null, colorId: null };
 
-  const [first, ...rest] = raw.split('/');
+  const [pathPart, queryPart = ''] = raw.split('?');
+  const [first, ...rest] = pathPart.split('/');
   const second = rest.join('/');
+  const params = new URLSearchParams(queryPart);
   const decode = (value) => {
     try {
       return decodeURIComponent(value);
@@ -82,7 +90,11 @@ function parseHash() {
   };
 
   if (first === 'product' && second) {
-    return { route: 'product', productId: decode(second) };
+    return {
+      route: 'product',
+      productId: decode(second),
+      colorId: params.get('color') || null,
+    };
   }
   if (first === 'shop') return { route: 'shop', productId: null };
   if (first === 'collection-2027') return { route: 'collection-2027', productId: null };
@@ -96,6 +108,7 @@ function parseHash() {
 const state = {
   route: 'home',
   productId: null,
+  colorId: null,
   products: getProducts(),
   cart: readJson(CART_STORAGE_KEY, []),
   orders: readJson(ORDERS_STORAGE_KEY, []),
@@ -137,10 +150,14 @@ function updateCartUI() {
   if (state.route === 'checkout') currentView?.refresh?.();
 }
 
-function handleSelectProduct(id) {
+function handleSelectProduct(id, colorId = null) {
   if (!id) return;
   state.lastOrder = null;
-  const target = `#/product/${encodeURIComponent(id)}`;
+  const colorQuery =
+    colorId && colorId !== DEFAULT_COLOR_ID
+      ? `?color=${encodeURIComponent(colorId)}`
+      : '';
+  const target = `#/product/${encodeURIComponent(id)}${colorQuery}`;
   if (window.location.hash === target) {
     applyRoute(parseHash());
   } else {
@@ -152,22 +169,22 @@ const ctx = {
   state,
   navigate,
   openProduct: handleSelectProduct,
-  openQuickView(id) {
-    quickView?.open(id);
+  openQuickView(id, colorId = DEFAULT_COLOR_ID) {
+    quickView?.open(id, colorId);
   },
-  quickAdd(product, size) {
-    state.cart = upsertCartItem(state.cart, product.id, size, 1);
+  quickAdd(product, size, colorId = DEFAULT_COLOR_ID) {
+    state.cart = upsertCartItem(state.cart, product.id, size, 1, colorId);
     persistCart();
     updateCartUI();
   },
-  addToCart(product, size, quantity = 1) {
-    state.cart = upsertCartItem(state.cart, product.id, size, quantity);
+  addToCart(product, size, quantity = 1, colorId = DEFAULT_COLOR_ID) {
+    state.cart = upsertCartItem(state.cart, product.id, size, quantity, colorId);
     persistCart();
     updateCartUI();
     drawer?.open();
   },
-  buyNow(product, size, quantity) {
-    state.cart = upsertCartItem(state.cart, product.id, size, quantity);
+  buyNow(product, size, quantity, colorId = DEFAULT_COLOR_ID) {
+    state.cart = upsertCartItem(state.cart, product.id, size, quantity, colorId);
     persistCart();
     state.lastOrder = null;
     drawer?.close();
@@ -175,13 +192,19 @@ const ctx = {
     navigate('checkout');
     scrollToTop();
   },
-  updateQuantity(productId, size, nextQuantity) {
-    state.cart = updateCartItemQuantity(state.cart, productId, size, nextQuantity);
+  updateQuantity(productId, size, nextQuantity, colorId = DEFAULT_COLOR_ID) {
+    state.cart = updateCartItemQuantity(
+      state.cart,
+      productId,
+      size,
+      nextQuantity,
+      colorId
+    );
     persistCart();
     updateCartUI();
   },
-  removeItem(productId, size) {
-    state.cart = removeCartItem(state.cart, productId, size);
+  removeItem(productId, size, colorId = DEFAULT_COLOR_ID) {
+    state.cart = removeCartItem(state.cart, productId, size, colorId);
     persistCart();
     updateCartUI();
   },
@@ -260,6 +283,7 @@ function applyRoute(parsed) {
   if (parsed.route !== 'checkout') state.lastOrder = null;
   state.route = parsed.route;
   state.productId = parsed.productId ?? null;
+  state.colorId = parsed.colorId ?? null;
 
   if (currentView?.destroy) currentView.destroy();
   currentView = null;
@@ -272,7 +296,7 @@ function applyRoute(parsed) {
       currentView = mountCollection(mainEl, ctx);
       break;
     case 'product':
-      currentView = mountProduct(mainEl, ctx, state.productId);
+      currentView = mountProduct(mainEl, ctx, state.productId, state.colorId);
       break;
     case 'checkout':
       currentView = mountCheckout(mainEl, ctx);
@@ -309,26 +333,69 @@ drawer = mountCartDrawer(overlaysEl, ctx);
 quickView = mountQuickView(overlaysEl, ctx);
 sizeGuide = mountSizeGuide(overlaysEl, ctx);
 
+function handleCardColor(button) {
+  const card = button.closest('.product-card');
+  const product = getProduct(button.dataset.id);
+  if (!card || !product) return;
+  const colorId = button.dataset.cardColor;
+  const color = getColorOption(product, colorId);
+  const images = getColorImages(product, colorId);
+  const frontImg = card.querySelector('.product-img-front');
+  const backImg = card.querySelector('.product-img-back');
+
+  if (frontImg && images[0]) {
+    frontImg.src = images[0].src;
+    frontImg.alt = `${product.name} — ${color.name} — ${images[0].label}`;
+  }
+  if (backImg && images[1]) {
+    backImg.src = images[1].src;
+    backImg.alt = `${product.name} — ${color.name} — ${images[1].label}`;
+  }
+
+  card.dataset.selectedColor = color.id;
+  card.querySelectorAll('[data-card-color]').forEach((dot) => {
+    const active = dot.dataset.cardColor === color.id;
+    dot.classList.toggle('is-active', active);
+    dot.setAttribute('aria-pressed', String(active));
+  });
+
+  const sub = card.querySelector('.product-sub');
+  if (sub) {
+    const colors = getProductColorOptions(product);
+    sub.textContent = `${
+      colors.length > 1 ? color.name : colors[0].name
+    } · XS–2XL`;
+  }
+}
+
 const addTimers = new WeakMap();
 mainEl.addEventListener('click', (event) => {
+  const cardColorButton = event.target.closest('[data-card-color]');
+  if (cardColorButton) {
+    handleCardColor(cardColorButton);
+    return;
+  }
+
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const { action, id } = button.dataset;
   if (!id) return;
   const product = getProduct(id);
   if (!product) return;
+  const card = button.closest('.product-card');
+  const cardColorId = card?.dataset.selectedColor || DEFAULT_COLOR_ID;
 
   if (action === 'select-product') {
-    handleSelectProduct(id);
+    handleSelectProduct(id, cardColorId);
     return;
   }
   if (action === 'quick-view') {
-    quickView?.open(id);
+    quickView?.open(id, cardColorId);
     return;
   }
   if (action === 'quick-add') {
     if (product.soldOut) return;
-    ctx.quickAdd(product, 'M');
+    ctx.quickAdd(product, 'M', cardColorId);
     const label = button.querySelector('.add-label');
     if (label) label.textContent = 'Added (M)';
     button.classList.add('is-added');

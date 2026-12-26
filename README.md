@@ -31,7 +31,7 @@ Admin credentials in `vercel.json` should be rotated before public launch.
 index.html               Single-page shell; hash-based routing
 css/styles.css           Full storefront + admin stylesheet (light/dark themes)
 js/main.js               App entry: routing, state, cart/order persistence, overlays
-js/data.js               Products, business info, services, provinces, sizes
+js/data.js               Products, t-shirt colors, business info, services, provinces, sizes
 js/store.js              Cart totals, filtering/sorting, form validation
 js/catalog.js            Product overrides + custom designs (localStorage)
 js/api.js                Client helpers for /api routes
@@ -55,7 +55,7 @@ tests/store.test.js      Node test runner suite
 - `#/` — home
 - `#/shop` — catalog with filters/search/sort
 - `#/collection-2027` — 2027 capsule
-- `#/product/<id>` — product detail
+- `#/product/<id>` — product detail (optional `?color=white` or `?color=aqua-splash`)
 - `#/checkout` — cart checkout and confirmation
 - `#/about`, `#/contact`
 - `#/admin` — admin console (link in footer copyright)
@@ -64,4 +64,5 @@ tests/store.test.js      Node test runner suite
 
 - API routes persist orders/overrides/designs under `/tmp/checklitz`. On Vercel this storage is per-instance and ephemeral; swap `api/_lib/store.js` for a durable store (Vercel KV, Postgres, etc.) for production order management.
 - Cart, orders, theme, product overrides, and custom designs are cached in `localStorage`; admin writes sync to the API when a session is active.
+- Every catalog shirt comes in Royal Cobalt Blue, White, and Aqua Splash. Color mockups live in `assets/images/` as `*-white.webp` and `*-aqua.webp` alongside the blue source PNGs. Cart lines, orders, and receipts track the selected color; custom admin designs use a single color.
 - Payments are logged for manual verification (GCash, Maya, Land Bank transfer, or COD). No live payment gateway is charged.

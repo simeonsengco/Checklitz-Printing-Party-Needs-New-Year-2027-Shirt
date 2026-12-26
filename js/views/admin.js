@@ -49,6 +49,19 @@ function orderSubtotal(order) {
   return order.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 }
 
+function orderItemColor(item) {
+  return item.colorName || item.product?.colorName || '';
+}
+
+function orderItemsSummary(order) {
+  return order.items
+    .map((item) => {
+      const color = orderItemColor(item);
+      return `${item.product.name}${color ? ` (${color})` : ''} (${item.size}×${item.quantity})`;
+    })
+    .join(', ');
+}
+
 function mergeOrders(server, local) {
   const map = new Map();
   for (const order of [...server, ...local]) {
@@ -447,7 +460,7 @@ export function mountAdmin(container, ctx) {
                     </div>
                     <p class="admin-order-customer">${escapeHtml(customer.fullName)} · ${escapeHtml(customer.contactNumber)}</p>
                     <p class="admin-order-ref">${escapeHtml(customer.address)}, ${escapeHtml(customer.city)} ${escapeHtml(customer.province)} ${escapeHtml(customer.postalCode)}</p>
-                    <p class="admin-order-items">${escapeHtml(order.items.map((i) => `${i.product.name} (${i.size}×${i.quantity})`).join(', '))}</p>
+                    <p class="admin-order-items">${escapeHtml(orderItemsSummary(order))}</p>
                     <p class="admin-order-ref">${escapeHtml(METHOD_LABELS[customer.paymentMethod])}${reference}${ewalletSender}${bankSender}</p>
                   </div>
 
@@ -657,13 +670,14 @@ export function mountAdmin(container, ctx) {
             <div>
               <p class="detail-label">Items</p>
               ${order.items
-                .map(
-                  (item) => `
+                .map((item) => {
+                  const color = orderItemColor(item);
+                  return `
                     <div class="admin-modal-item">
-                      <span>${escapeHtml(item.product.name)} · ${escapeHtml(item.size)} × ${item.quantity}</span>
+                      <span>${escapeHtml(item.product.name)}${color ? ` · ${escapeHtml(color)}` : ''} · ${escapeHtml(item.size)} × ${item.quantity}</span>
                       <span class="mono">${formatPhp(item.lineTotal)}</span>
-                    </div>`
-                )
+                    </div>`;
+                })
                 .join('')}
               <div class="admin-modal-item admin-modal-total">
                 <span>Total</span>

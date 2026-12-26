@@ -1,10 +1,21 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   PRODUCTS,
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_FEE,
+  TSHIRT_COLORS,
+  DEFAULT_COLOR_ID,
+  getColorImages,
+  getColorName,
+  getColorOption,
+  getProductColorOptions,
 } from '../js/data.js';
+
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import {
   calculateCartTotals,
   filterAndSortProducts,
@@ -98,6 +109,92 @@ describe('Checklitz storefront pure logic', () => {
 
     const updated = updateCartItemQuantity(added, 'chk-2027-001', 'M', 500);
     assert.equal(updated[0].quantity, 99);
+  });
+
+  it('keeps Royal Cobalt Blue, White, and Aqua Splash as separate cart lines', () => {
+    let cart = upsertCartItem([], 'chk-2027-001', 'M', 1);
+    cart = upsertCartItem(cart, 'chk-2027-001', 'M', 2, 'white');
+    cart = upsertCartItem(cart, 'chk-2027-001', 'M', 1, 'aqua-splash');
+    assert.equal(cart.length, 3);
+    assert.deepEqual(
+      cart.map((item) => [item.colorId, item.quantity]),
+      [
+        [DEFAULT_COLOR_ID, 1],
+        ['white', 2],
+        ['aqua-splash', 1],
+      ]
+    );
+
+    cart = upsertCartItem(cart, 'chk-2027-001', 'M', 1, 'white');
+    assert.equal(cart.length, 3);
+    assert.equal(cart.find((item) => item.colorId === 'white').quantity, 3);
+
+    cart = updateCartItemQuantity(cart, 'chk-2027-001', 'M', 5, 'aqua-splash');
+    assert.equal(cart.find((item) => item.colorId === 'aqua-splash').quantity, 5);
+    assert.equal(cart.find((item) => item.colorId === 'white').quantity, 3);
+
+    cart = updateCartItemQuantity(cart, 'chk-2027-001', 'M', 0, 'white');
+    assert.deepEqual(
+      cart.map((item) => item.colorId),
+      [DEFAULT_COLOR_ID, 'aqua-splash']
+    );
+
+    cart = removeCartItem(cart, 'chk-2027-001', 'M', 'aqua-splash');
+    assert.deepEqual(
+      cart.map((item) => [item.colorId, item.quantity]),
+      [[DEFAULT_COLOR_ID, 1]]
+    );
+  });
+
+  it('exposes three color variants with existing image assets for every product', () => {
+    assert.deepEqual(
+      TSHIRT_COLORS.map((color) => color.id),
+      ['royal-blue', 'white', 'aqua-splash']
+    );
+    assert.deepEqual(
+      TSHIRT_COLORS.map((color) => color.name),
+      ['Royal Cobalt Blue', 'White', 'Aqua Splash']
+    );
+
+    for (const product of PRODUCTS) {
+      const colors = getProductColorOptions(product);
+      assert.equal(colors.length, 3, product.id);
+      assert.equal(getColorName(product, 'white'), 'White');
+      assert.equal(getColorOption(product, 'aqua-splash').id, 'aqua-splash');
+
+      for (const color of colors) {
+        const images = getColorImages(product, color.id);
+        assert.equal(images.length, product.images.length, `${product.id} ${color.id}`);
+        for (const image of images) {
+          assert.ok(
+            fs.existsSync(path.join(projectRoot, image.src)),
+            `Missing color image asset: ${image.src}`
+          );
+        }
+      }
+
+      const blueFront = getColorImages(product, 'royal-blue')[0].src;
+      const whiteFront = getColorImages(product, 'white')[0].src;
+      const aquaFront = getColorImages(product, 'aqua-splash')[0].src;
+      assert.match(whiteFront, /-white\.webp$/);
+      assert.match(aquaFront, /-aqua\.webp$/);
+      assert.notEqual(whiteFront, blueFront);
+      assert.notEqual(aquaFront, blueFront);
+    }
+  });
+
+  it('falls back to a single color for custom admin designs', () => {
+    const customDesign = {
+      id: 'custom-123',
+      name: 'Custom Design',
+      colorName: 'Royal Cobalt Blue',
+      colorHex: '#0D3BFF',
+      images: [{ src: 'data:image/png;base64,abc', label: 'Front' }],
+    };
+    const colors = getProductColorOptions(customDesign);
+    assert.equal(colors.length, 1);
+    assert.equal(colors[0].id, DEFAULT_COLOR_ID);
+    assert.deepEqual(getColorImages(customDesign, 'white'), customDesign.images);
   });
 
   it('calculates cart totals and free shipping threshold accurately', () => {

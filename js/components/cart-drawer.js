@@ -1,4 +1,9 @@
-import { FREE_SHIPPING_THRESHOLD } from '../data.js';
+import {
+  DEFAULT_COLOR_ID,
+  FREE_SHIPPING_THRESHOLD,
+  getColorImages,
+  getColorName,
+} from '../data.js';
 import { formatPhp } from '../store.js';
 import { bindImageFallbacks, escapeHtml } from '../dom.js';
 import { icon } from '../icons.js';
@@ -33,27 +38,30 @@ export function mountCartDrawer(container, ctx) {
             .map((item) => {
               const product = productMap.get(item.productId);
               if (!product) return '';
+              const lineColorId = item.colorId || DEFAULT_COLOR_ID;
+              const colorName = getColorName(product, lineColorId);
+              const thumb = getColorImages(product, lineColorId)[0] ?? product.images[0];
               return `
-                <div class="cart-item">
+                <div class="cart-item" data-color-id="${escapeHtml(lineColorId)}">
                   <div class="cart-thumb has-fallback">
                     <div class="media-fallback" aria-hidden="true">${icon('shirt', 'i-20')}</div>
-                    <img src="${escapeHtml(product.images[0].src)}" alt="${escapeHtml(product.name)}" data-fallback />
+                    <img src="${escapeHtml(thumb.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(colorName)}" data-fallback />
                   </div>
                   <div class="cart-item-body">
                     <div class="cart-item-top">
                       <div>
                         <h3 class="cart-item-name">${escapeHtml(product.name)}</h3>
-                        <p class="cart-item-meta">Size ${escapeHtml(item.size)} · ${escapeHtml(product.colorName)}</p>
+                        <p class="cart-item-meta">Size ${escapeHtml(item.size)} · ${escapeHtml(colorName)}</p>
                       </div>
-                      <button type="button" class="cart-remove" data-cart-action="remove" data-id="${escapeHtml(item.productId)}" data-size="${escapeHtml(item.size)}" aria-label="Remove ${escapeHtml(product.name)} size ${escapeHtml(item.size)}">
+                      <button type="button" class="cart-remove" data-cart-action="remove" data-id="${escapeHtml(item.productId)}" data-size="${escapeHtml(item.size)}" data-color-id="${escapeHtml(lineColorId)}" aria-label="Remove ${escapeHtml(product.name)} in ${escapeHtml(colorName)}, size ${escapeHtml(item.size)}">
                         ${icon('trash-2', 'i-16')}
                       </button>
                     </div>
                     <div class="cart-item-bottom">
                       <div class="stepper">
-                        <button type="button" class="stepper-btn" data-cart-action="dec" data-id="${escapeHtml(item.productId)}" data-size="${escapeHtml(item.size)}" aria-label="Decrease quantity for ${escapeHtml(product.name)}">${icon('minus', 'i-14')}</button>
+                        <button type="button" class="stepper-btn" data-cart-action="dec" data-id="${escapeHtml(item.productId)}" data-size="${escapeHtml(item.size)}" data-color-id="${escapeHtml(lineColorId)}" aria-label="Decrease quantity for ${escapeHtml(product.name)} in ${escapeHtml(colorName)}">${icon('minus', 'i-14')}</button>
                         <span class="stepper-value">${item.quantity}</span>
-                        <button type="button" class="stepper-btn" data-cart-action="inc" data-id="${escapeHtml(item.productId)}" data-size="${escapeHtml(item.size)}" aria-label="Increase quantity for ${escapeHtml(product.name)}">${icon('plus', 'i-14')}</button>
+                        <button type="button" class="stepper-btn" data-cart-action="inc" data-id="${escapeHtml(item.productId)}" data-size="${escapeHtml(item.size)}" data-color-id="${escapeHtml(lineColorId)}" aria-label="Increase quantity for ${escapeHtml(product.name)} in ${escapeHtml(colorName)}">${icon('plus', 'i-14')}</button>
                       </div>
                       <span class="cart-line-total">${formatPhp(product.price * item.quantity)}</span>
                     </div>
@@ -141,7 +149,8 @@ export function mountCartDrawer(container, ctx) {
       return;
     }
     const action = button.dataset.cartAction;
-    const { productId, size } = button.dataset;
+    const { id: productId, size } = button.dataset;
+    const colorId = button.dataset.colorId || DEFAULT_COLOR_ID;
 
     if (action === 'close') close();
     else if (action === 'continue') {
@@ -151,16 +160,20 @@ export function mountCartDrawer(container, ctx) {
       close();
       ctx.onCheckoutFromCart();
     } else if (action === 'remove') {
-      ctx.removeItem(productId, size);
+      ctx.removeItem(productId, size, colorId);
     } else if (action === 'dec' || action === 'inc') {
       const item = ctx.state.cart.find(
-        (entry) => entry.productId === productId && entry.size === size
+        (entry) =>
+          entry.productId === productId &&
+          entry.size === size &&
+          (entry.colorId || DEFAULT_COLOR_ID) === colorId
       );
       if (!item) return;
       ctx.updateQuantity(
         productId,
         size,
-        action === 'inc' ? item.quantity + 1 : item.quantity - 1
+        action === 'inc' ? item.quantity + 1 : item.quantity - 1,
+        colorId
       );
     }
   });

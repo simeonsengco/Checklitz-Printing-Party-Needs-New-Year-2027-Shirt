@@ -1,12 +1,19 @@
 import { formatPhp } from '../store.js';
+import {
+  DEFAULT_COLOR_ID,
+  getColorImages,
+  getColorOption,
+  getProductColorOptions,
+} from '../data.js';
 import { bindImageFallbacks, escapeHtml, initReveal } from '../dom.js';
 import { icon } from '../icons.js';
 import { productCardHtml } from '../components/product-card.js';
 
-export function mountProduct(container, ctx, productId) {
+export function mountProduct(container, ctx, productId, initialColorId = DEFAULT_COLOR_ID) {
   let selectedSize = 'M';
   let quantity = 1;
   let activeImageIdx = 0;
+  let selectedColorId = initialColorId || DEFAULT_COLOR_ID;
 
   container.innerHTML = '<div class="view product-view"></div>';
   const root = container.firstElementChild;
@@ -30,9 +37,33 @@ export function mountProduct(container, ctx, productId) {
     }
 
     if (!product.sizes.includes(selectedSize)) selectedSize = product.sizes[0] ?? 'M';
-    const activeImage = product.images[activeImageIdx] ?? product.images[0];
+    const colors = getProductColorOptions(product);
+    const selectedColor = getColorOption(product, selectedColorId);
+    selectedColorId = selectedColor.id;
+    const images = getColorImages(product, selectedColorId);
+    const activeImage = images[activeImageIdx] ?? images[0] ?? product.images[0];
     const related = ctx.state.products.filter((p) => p.id !== product.id).slice(0, 3);
     const soldOut = Boolean(product.soldOut);
+    const colorOptions =
+      colors.length > 1
+        ? `<div class="color-options" role="group" aria-label="Select t-shirt color">
+            ${colors
+              .map(
+                (color) => `
+                  <button
+                    type="button"
+                    class="color-option${color.id === selectedColor.id ? ' is-active' : ''}"
+                    style="--swatch:${escapeHtml(color.hex)}"
+                    data-product-action="color"
+                    data-color-id="${escapeHtml(color.id)}"
+                    aria-label="${escapeHtml(color.name)}"
+                    aria-pressed="${color.id === selectedColor.id}"
+                    title="${escapeHtml(color.name)}"
+                  ></button>`
+              )
+              .join('')}
+          </div>`
+        : `<span class="color-swatch" style="background-color:${escapeHtml(selectedColor.hex)}" title="${escapeHtml(selectedColor.name)}"></span>`;
 
     root.innerHTML = `
       <div class="container section">
@@ -52,13 +83,13 @@ export function mountProduct(container, ctx, productId) {
                 ${icon('shirt', 'i-64')}
                 <span>${escapeHtml(product.name)}</span>
               </div>
-              <img class="pdp-image" src="${escapeHtml(activeImage.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(activeImage.label)}" data-fallback />
+              <img class="pdp-image" src="${escapeHtml(activeImage.src)}" alt="${escapeHtml(product.name)} — ${escapeHtml(selectedColor.name)} — ${escapeHtml(activeImage.label)}" data-fallback />
             </div>
 
             ${
-              product.images.length > 1
+              images.length > 1
                 ? `<div class="pdp-thumbs">
-                    ${product.images
+                    ${images
                       .map(
                         (img, idx) => `
                           <button type="button" class="pdp-thumb ${activeImageIdx === idx ? 'is-active' : ''}" data-product-action="image" data-index="${idx}">
@@ -87,8 +118,8 @@ export function mountProduct(container, ctx, productId) {
             <p class="pdp-description">${escapeHtml(product.description)}</p>
 
             <div class="pdp-color-row">
-              <span class="pdp-color-label">Color: <span class="pdp-color-name">${escapeHtml(product.colorName)}</span></span>
-              <span class="color-swatch" style="background-color:${escapeHtml(product.colorHex)}" title="${escapeHtml(product.colorName)}"></span>
+              <span class="pdp-color-label">Color: <span class="pdp-color-name">${escapeHtml(selectedColor.name)}</span></span>
+              ${colorOptions}
             </div>
 
             <div>
@@ -197,6 +228,10 @@ export function mountProduct(container, ctx, productId) {
     if (action === 'image') {
       activeImageIdx = Number(button.dataset.index);
       render();
+    } else if (action === 'color') {
+      selectedColorId = button.dataset.colorId || DEFAULT_COLOR_ID;
+      activeImageIdx = 0;
+      render();
     } else if (action === 'size') {
       selectedSize = button.dataset.size;
       render();
@@ -207,9 +242,9 @@ export function mountProduct(container, ctx, productId) {
       quantity = Math.min(20, quantity + 1);
       render();
     } else if (action === 'add') {
-      if (!product.soldOut) ctx.addToCart(product, selectedSize, quantity);
+      if (!product.soldOut) ctx.addToCart(product, selectedSize, quantity, selectedColorId);
     } else if (action === 'buy') {
-      if (!product.soldOut) ctx.buyNow(product, selectedSize, quantity);
+      if (!product.soldOut) ctx.buyNow(product, selectedSize, quantity, selectedColorId);
     }
   });
 

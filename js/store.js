@@ -1,4 +1,8 @@
-import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from './data.js';
+import {
+  DEFAULT_COLOR_ID,
+  FREE_SHIPPING_THRESHOLD,
+  STANDARD_SHIPPING_FEE,
+} from './data.js';
 
 export function formatPhp(amount) {
   return `₱${amount.toLocaleString('en-PH', {
@@ -75,38 +79,67 @@ export function filterAndSortProducts(products, options = {}) {
   return sorted;
 }
 
-export function upsertCartItem(cart, productId, size, quantityToAdd = 1) {
+function sameCartLine(item, productId, size, colorId) {
+  return (
+    item.productId === productId &&
+    item.size === size &&
+    (item.colorId || DEFAULT_COLOR_ID) === (colorId || DEFAULT_COLOR_ID)
+  );
+}
+
+export function upsertCartItem(
+  cart,
+  productId,
+  size,
+  quantityToAdd = 1,
+  colorId = DEFAULT_COLOR_ID
+) {
   const safeAdd = Math.max(1, Math.floor(quantityToAdd));
-  const existingIndex = cart.findIndex(
-    (item) => item.productId === productId && item.size === size
+  const safeColor = colorId || DEFAULT_COLOR_ID;
+  const existingIndex = cart.findIndex((item) =>
+    sameCartLine(item, productId, size, safeColor)
   );
 
   if (existingIndex === -1) {
-    return [...cart, { productId, size, quantity: Math.min(99, safeAdd) }];
+    return [
+      ...cart,
+      { productId, size, colorId: safeColor, quantity: Math.min(99, safeAdd) },
+    ];
   }
 
   return cart.map((item, idx) =>
     idx === existingIndex
-      ? { ...item, quantity: Math.min(99, item.quantity + safeAdd) }
+      ? {
+          ...item,
+          colorId: item.colorId || safeColor,
+          quantity: Math.min(99, item.quantity + safeAdd),
+        }
       : item
   );
 }
 
-export function updateCartItemQuantity(cart, productId, size, nextQuantity) {
+export function updateCartItemQuantity(
+  cart,
+  productId,
+  size,
+  nextQuantity,
+  colorId = DEFAULT_COLOR_ID
+) {
   if (nextQuantity <= 0) {
-    return removeCartItem(cart, productId, size);
+    return removeCartItem(cart, productId, size, colorId);
   }
   const clamped = Math.min(99, Math.floor(nextQuantity));
+  const safeColor = colorId || DEFAULT_COLOR_ID;
   return cart.map((item) =>
-    item.productId === productId && item.size === size
-      ? { ...item, quantity: clamped }
+    sameCartLine(item, productId, size, safeColor)
+      ? { ...item, colorId: item.colorId || safeColor, quantity: clamped }
       : item
   );
 }
 
-export function removeCartItem(cart, productId, size) {
+export function removeCartItem(cart, productId, size, colorId = DEFAULT_COLOR_ID) {
   return cart.filter(
-    (item) => !(item.productId === productId && item.size === size)
+    (item) => !sameCartLine(item, productId, size, colorId)
   );
 }
 
